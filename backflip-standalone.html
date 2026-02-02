@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Retail BackFlip</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #312e81 100%);
+  min-height: 100vh;
+  color: white;
+  padding: 8px;
+}
+.container { max-width: 1200px; margin: 0 auto; }
+.card { 
+  background: rgba(255,255,255,0.1); 
+  backdrop-filter: blur(16px);
+  border-radius: 16px; 
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.header h1 { font-size: 24px; display: flex; align-items: center; gap: 8px; }
+.icon-box { 
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  padding: 8px;
+  border-radius: 8px;
+}
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+@media (min-width: 768px) { .stats { grid-template-columns: repeat(6, 1fr); } }
+.stat { 
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stat-label { font-size: 10px; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+.stat-value { font-size: 18px; font-weight: bold; }
+.btn { 
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-primary { background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; }
+.btn-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+.btn-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3); }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab { flex: 1; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; text-align: center; font-size: 14px; }
+.tab.active { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); }
+.tab:not(.active) { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); }
+.input { 
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+}
+.input::placeholder { color: rgba(255,255,255,0.4); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.item-card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(16px);
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.item-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
+.item-name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.variant {
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.variant-header { display: flex; justify-content: between; align-items: center; margin-bottom: 8px; }
+.grid { display: grid; gap: 8px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.modal { 
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal.active { display: flex; }
+.modal-content {
+  background: #1e293b;
+  backdrop-filter: blur(24px);
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 24px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; font-size: 12px; color: rgba(255,255,255,0.7); }
+select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M6 9L1 4h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.meter {
+  height: 20px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6);
+  position: relative;
+  margin: 8px 0;
+}
+.meter-line {
+  position: absolute;
+  width: 2px;
+  height: 20px;
+  background: black;
+  top: 0;
+}
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: rgba(255,255,255,0.6);
+  margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- Header -->
+  <div class="card">
+    <div class="header">
+      <h1>
+        <div class="icon-box">📦</div>
+        <span id="header-title">Retail BackFlip</span>
+      </h1>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats"></div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="app.switchView('items')">Items (<span id="items-count">0</span>)</div>
+    <div class="tab" onclick="app.switchView('bundles')">Bundles (<span id="bundles-count">0</span>)</div>
+    <div class="tab" onclick="app.switchView('analytics')">Analytics</div>
+  </div>
+
+  <!-- Controls -->
+  <div class="card">
+    <div class="controls" id="controls"></div>
+  </div>
+
+  <!-- Content -->
+  <div id="content"></div>
+
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add Item</h2>
+      <button class="btn btn-secondary" onclick="app.closeModal('addModal')">✕</button>
+    </div>
+    <form id="addForm" onsubmit="app.addItem(event)">
+      <div class="form-group">
+        <label>Name *</label>
+        <input class="input" name="name" required>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Category</label>
+          <select class="input" name="category">
+            <option value="video-game">Video Game</option>
+            <option value="toy">Toy</option>
+            <option value="merchandise">Merchandise</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <input class="input" name="platform">
+        </div>
+        <div class="form-group">
+          <label>Condition</label>
+          <select class="input" name="condition">
+            <option value="new">New</option>
+            <option value="used">Used</option>
+            <option value="refurbished">Refurb</option>
+            <option value="for-parts">Parts</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input class="input" type="number" name="quantity" value="1">
+        </div>
+        <div class="form-group">
+          <label>Cost Each</label>
+          <input class="input" type="number" step="0.01" name="cost">
+        </div>
+        <div class="form-group">
+          <label>Shipping Each</label>
+          <input class="input" type="number" step="0.01" name="shipping" value="0">
+        </div>
+        <div class="form-group">
+          <label>List Price Each</label>
+          <input class="input" type="number" step="0.01" name="listing">
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select class="input" name="salesPlatform">
+            <option value="ebay">eBay</option>
+            <option value="mercari">Mercari</option>
+            <option value="facebook">Facebook</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input class="input" name="location">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea class="input" name="notes" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Add Item</button>
+    </form>
+  </div>
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal" id="quickModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>⚡ Quick Add</h2>
+      <button class="btn btn-secondary" onclick="app.closeModal('quickModal')">✕</button>
+    </div>
+    <form id="quickForm" onsubmit="app.quickAdd(event)">
+      <div class="form-group">
+        <label>Item Name</label>
+        <input class="input" name="name" required>
+      </div>
+      <div class="form-group">
+        <label>Cost</label>
+        <input class="input" type="number" step="0.01" name="cost" required>
+      </div>
+      <div class="form-group">
+        <label>Sold For</label>
+        <input class="input" type="number" step="0.01" name="price" required>
+      </div>
+      <button type="submit" class="btn btn-warning" style="width:100%;margin-top:8px;">Add Sold Item</button>
+    </form>
+  </div>
+</div>
+
+<!-- Import -->
+<input type="file" id="importFile" accept=".csv" style="display:none;" onchange="app.importCSV(event)">
+
+<script>
+const app = {
+  items: [],
+  bundles: [],
+  currentView: 'items',
+  
+  init() {
+    this.loadData();
+    this.render();
+  },
+
+  loadData() {
+    const saved = localStorage.getItem('backflip-data');
+    if (saved) {
+      const data = JSON.parse(saved);
+      this.items = data.items || [];
+      this.bundles = data.bundles || [];
+    }
+  },
+
+  saveData() {
+    localStorage.setItem('backflip-data', JSON.stringify({
+      items: this.items,
+      bundles: this.bundles
+    }));
+  },
+
+  switchView(view) {
+    this.currentView = view;
+    document.querySelectorAll('.tab').forEach((tab, i) => {
+      tab.classList.toggle('active', ['items','bundles','analytics'][i] === view);
+    });
+    this.render();
+  },
+
+  openModal(id) {
+    document.getElementById(id).classList.add('active');
+  },
+
+  closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    if (id === 'addModal') document.getElementById('addForm').reset();
+    if (id === 'quickModal') document.getElementById('quickForm').reset();
+  },
+
+  addItem(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+    
+    const item = {
+      id: Date.now().toString(),
+      name: data.get('name'),
+      category: data.get('category'),
+      platform: data.get('platform'),
+      notes: data.get('notes'),
+      location: data.get('location'),
+      salesPlatform: data.get('salesPlatform'),
+      dateAdded: new Date().toISOString(),
+      variants: [{
+        id: Date.now() + '-v',
+        condition: data.get('condition'),
+        quantity: parseInt(data.get('quantity')) || 1,
+        quantitySold: 0,
+        costPrice: data.get('cost') || '0',
+        shippingCost: data.get('shipping') || '0',
+        listingPrice: data.get('listing') || '0'
+      }]
+    };
+
+    this.items.push(item);
+    this.saveData();
+    this.closeModal('addModal');
+    this.render();
+  },
+
+  quickAdd(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+    
+    const item = {
+      id: Date.now().toString(),
+      name: data.get('name'),
+      category: 'merchandise',
+      platform: '',
+      notes: 'Quick add',
+      location: '',
+      salesPlatform: 'custom',
+      dateAdded: new Date().toISOString(),
+      variants: [{
+        id: Date.now() + '-v',
+        condition: 'used',
+        quantity: 1,
+        quantitySold: 1,
+        costPrice: data.get('cost'),
+        shippingCost: '0',
+        listingPrice: data.get('price')
+      }]
+    };
+
+    this.items.push(item);
+    this.saveData();
+    this.closeModal('quickModal');
+    this.render();
+  },
+
+  deleteItem(id) {
+    if (!confirm('Delete this item?')) return;
+    this.items = this.items.filter(i => i.id !== id);
+    this.saveData();
+    this.render();
+  },
+
+  sellUnit(itemId, variantId) {
+    const item = this.items.find(i => i.id === itemId);
+    const variant = item.variants.find(v => v.id === variantId);
+    if (variant.quantitySold < variant.quantity) {
+      variant.quantitySold++;
+      this.saveData();
+      this.render();
+    }
+  },
+
+  unsellUnit(itemId, variantId) {
+    const item = this.items.find(i => i.id === itemId);
+    const variant = item.variants.find(v => v.id === variantId);
+    if (variant.quantitySold > 0) {
+      variant.quantitySold--;
+      this.saveData();
+      this.render();
+    }
+  },
+
+  exportCSV() {
+    const headers = ['Name','Category','Condition','Qty','Sold','Cost','Ship','List'];
+    const rows = [];
+    
+    this.items.forEach(item => {
+      item.variants.forEach(v => {
+        rows.push([
+          item.name,
+          item.category,
+          v.condition,
+          v.quantity,
+          v.quantitySold,
+          v.costPrice,
+          v.shippingCost,
+          v.listingPrice
+        ].map(x => `"${x}"`).join(','));
+      });
+    });
+
+    const csv = [headers.join(','), ...rows].join('\\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backflip-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+  },
+
+  importCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target.result;
+      const lines = text.split('\\n').filter(l => l.trim());
+      if (lines.length < 2) return alert('Empty file');
+
+      const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+      const imported = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cells = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+        const name = cells[headers.indexOf('name')];
+        const category = cells[headers.indexOf('category')] || 'merchandise';
+        const condition = cells[headers.indexOf('condition')] || 'used';
+        const quantity = parseInt(cells[headers.indexOf('qty')]) || 1;
+        const cost = cells[headers.indexOf('cost')] || '0';
+        const ship = cells[headers.indexOf('ship')] || '0';
+        const list = cells[headers.indexOf('list')] || '0';
+
+        if (!name) continue;
+
+        imported.push({
+          id: Date.now() + Math.random(),
+          name,
+          category,
+          platform: '',
+          notes: 'Imported',
+          location: '',
+          salesPlatform: 'ebay',
+          dateAdded: new Date().toISOString(),
+          variants: [{
+            id: Date.now() + '-v' + Math.random(),
+            condition,
+            quantity,
+            quantitySold: 0,
+            costPrice: cost,
+            shippingCost: ship,
+            listingPrice: list
+          }]
+        });
+      }
+
+      this.items.push(...imported);
+      this.saveData();
+      this.render();
+      alert(`Imported ${imported.length} items`);
+    };
+    reader.readAsText(file);
+  },
+
+  calcStats() {
+    const stats = {
+      items: 0,
+      sold: 0,
+      avail: 0,
+      invested: 0,
+      revenue: 0,
+      profit: 0
+    };
+
+    this.items.forEach(item => {
+      item.variants.forEach(v => {
+        const cost = (parseFloat(v.costPrice) || 0) + (parseFloat(v.shippingCost) || 0);
+        stats.items += v.quantity;
+        stats.sold += v.quantitySold;
+        stats.avail += v.quantity - v.quantitySold;
+        stats.invested += cost * v.quantity;
+        stats.revenue += (parseFloat(v.listingPrice) || 0) * v.quantitySold;
+      });
+    });
+
+    stats.profit = stats.revenue - stats.invested * (stats.sold / stats.items);
+    return stats;
+  },
+
+  calcAnalytics() {
+    const a = {
+      invValue: 0,
+      potentialRev: 0,
+      avgMarkup: 0,
+      byCategory: {},
+      byCondition: {}
+    };
+
+    this.items.forEach(item => {
+      if (!a.byCategory[item.category]) {
+        a.byCategory[item.category] = { qty: 0, sold: 0, cost: 0, rev: 0 };
+      }
+
+      item.variants.forEach(v => {
+        const cost = (parseFloat(v.costPrice) || 0) + (parseFloat(v.shippingCost) || 0);
+        const avail = v.quantity - v.quantitySold;
+        
+        a.invValue += cost * avail;
+        a.potentialRev += (parseFloat(v.listingPrice) || 0) * avail;
+        
+        a.byCategory[item.category].qty += v.quantity;
+        a.byCategory[item.category].sold += v.quantitySold;
+        a.byCategory[item.category].cost += cost * v.quantity;
+        a.byCategory[item.category].rev += (parseFloat(v.listingPrice) || 0) * v.quantitySold;
+
+        if (!a.byCondition[v.condition]) {
+          a.byCondition[v.condition] = { qty: 0, sold: 0 };
+        }
+        a.byCondition[v.condition].qty += v.quantity;
+        a.byCondition[v.condition].sold += v.quantitySold;
+      });
+    });
+
+    if (a.invValue > 0) {
+      a.avgMarkup = ((a.potentialRev - a.invValue) / a.invValue * 100);
+    }
+
+    return a;
+  },
+
+  render() {
+    const stats = this.calcStats();
+    
+    // Update counts
+    document.getElementById('items-count').textContent = this.items.length;
+    document.getElementById('bundles-count').textContent = this.bundles.length;
+
+    // Render stats
+    document.getElementById('stats').innerHTML = `
+      <div class="stat">
+        <div class="stat-label">Items</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#60a5fa,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${stats.items}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Sold</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#34d399,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${stats.sold}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Avail</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#fb923c,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${stats.avail}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Cost</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#c084fc,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${stats.invested.toFixed(0)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Rev</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#818cf8,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${stats.revenue.toFixed(0)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Profit</div>
+        <div class="stat-value" style="background:linear-gradient(135deg,#34d399,#14b8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${stats.profit.toFixed(0)}</div>
+      </div>
+    `;
+
+    // Render controls
+    document.getElementById('controls').innerHTML = `
+      <button class="btn btn-warning" onclick="app.openModal('quickModal')">⚡ Quick</button>
+      <button class="btn btn-primary" onclick="app.openModal('addModal')">➕ Add</button>
+      <button class="btn btn-success" onclick="document.getElementById('importFile').click()">📥 Import</button>
+      <button class="btn btn-success" onclick="app.exportCSV()">📤 Export</button>
+    `;
+
+    // Render content based on view
+    if (this.currentView === 'items') {
+      this.renderItems();
+    } else if (this.currentView === 'analytics') {
+      this.renderAnalytics();
+    } else {
+      document.getElementById('content').innerHTML = '<div class="card"><p style="text-align:center;color:rgba(255,255,255,0.6);">Bundles coming soon</p></div>';
+    }
+  },
+
+  renderItems() {
+    const html = this.items.map(item => {
+      const totQty = item.variants.reduce((s, v) => s + v.quantity, 0);
+      const totSold = item.variants.reduce((s, v) => s + v.quantitySold, 0);
+      
+      return `
+        <div class="item-card">
+          <div class="item-header">
+            <div>
+              <div class="item-name">${item.name}</div>
+              <div>
+                <span class="badge" style="background:rgba(99,102,241,0.3);color:#a5b4fc;">${item.category}</span>
+                ${item.platform ? `<span class="badge" style="background:rgba(59,130,246,0.3);color:#93c5fd;">${item.platform}</span>` : ''}
+                <span class="badge" style="background:rgba(156,163,175,0.3);color:#d1d5db;">${totSold}/${totQty}</span>
+              </div>
+            </div>
+            <button class="btn btn-danger" onclick="app.deleteItem('${item.id}')">🗑️</button>
+          </div>
+
+          ${item.variants.map(v => `
+            <div class="variant">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div>
+                  <strong style="text-transform:capitalize;">${v.condition}</strong>
+                  <span style="font-size:10px;color:rgba(255,255,255,0.5);margin-left:8px;">${v.quantitySold}/${v.quantity} sold</span>
+                </div>
+              </div>
+              <div class="grid grid-4" style="font-size:12px;">
+                <div><span style="color:rgba(255,255,255,0.6);">Cost:</span> <strong>$${parseFloat(v.costPrice||0).toFixed(2)}</strong></div>
+                <div><span style="color:rgba(255,255,255,0.6);">Ship:</span> <strong>$${parseFloat(v.shippingCost||0).toFixed(2)}</strong></div>
+                <div><span style="color:rgba(255,255,255,0.6);">List:</span> <strong>$${parseFloat(v.listingPrice||0).toFixed(2)}</strong></div>
+                <div style="display:flex;gap:4px;">
+                  ${v.quantitySold < v.quantity ? `<button class="btn btn-success" style="padding:4px 8px;font-size:10px;" onclick="app.sellUnit('${item.id}','${v.id}')">+1</button>` : ''}
+                  ${v.quantitySold > 0 ? `<button class="btn btn-secondary" style="padding:4px 8px;font-size:10px;" onclick="app.unsellUnit('${item.id}','${v.id}')">-1</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('content').innerHTML = html || '<div class="card"><p style="text-align:center;color:rgba(255,255,255,0.6);">No items yet</p></div>';
+  },
+
+  renderAnalytics() {
+    const a = this.calcAnalytics();
+    const stats = this.calcStats();
+
+    const html = `
+      <div class="card">
+        <h2 style="margin-bottom:16px;">📊 Inventory Overview</h2>
+        <div class="grid grid-2" style="gap:12px;">
+          <div class="stat">
+            <div class="stat-label">Current Value</div>
+            <div class="stat-value" style="background:linear-gradient(135deg,#22d3ee,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${a.invValue.toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Potential Revenue</div>
+            <div class="stat-value" style="background:linear-gradient(135deg,#34d399,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${a.potentialRev.toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Potential Profit</div>
+            <div class="stat-value" style="background:linear-gradient(135deg,#10b981,#059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">$${(a.potentialRev - a.invValue).toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Avg Markup</div>
+            <div class="stat-value" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${a.avgMarkup.toFixed(1)}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:16px;">💰 Sales Performance</h2>
+        <div class="grid grid-2" style="gap:12px;">
+          <div class="stat">
+            <div class="stat-label">Total Invested</div>
+            <div class="stat-value" style="color:#60a5fa;">$${stats.invested.toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" style="color:#818cf8;">$${stats.revenue.toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Net Profit</div>
+            <div class="stat-value" style="color:#34d399;">$${stats.profit.toFixed(2)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Sell-Through</div>
+            <div class="stat-value" style="color:#fbbf24;">${stats.items > 0 ? (stats.sold / stats.items * 100).toFixed(1) : 0}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:16px;">📦 By Category</h2>
+        ${Object.entries(a.byCategory).map(([cat, d]) => `
+          <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <strong style="text-transform:capitalize;">${cat.replace('-',' ')}</strong>
+              <span style="font-size:12px;color:rgba(255,255,255,0.6);">${d.sold}/${d.qty} sold</span>
+            </div>
+            <div class="grid grid-2" style="font-size:12px;gap:8px;">
+              <div><span style="color:rgba(255,255,255,0.6);">Cost:</span> <strong>$${d.cost.toFixed(0)}</strong></div>
+              <div><span style="color:rgba(255,255,255,0.6);">Revenue:</span> <strong style="color:#34d399;">$${d.rev.toFixed(0)}</strong></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:16px;">🏷️ By Condition</h2>
+        <div class="grid grid-2" style="gap:8px;">
+          ${Object.entries(a.byCondition).map(([cond, d]) => `
+            <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:12px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <strong style="text-transform:capitalize;">${cond}</strong>
+                <span style="font-size:12px;color:rgba(255,255,255,0.6);">${d.sold}/${d.qty}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('content').innerHTML = html;
+  }
+};
+
+// Initialize app
+app.init();
+
+// PWA Install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  // Show install button
+  const installBtn = document.createElement('button');
+  installBtn.className = 'btn btn-primary';
+  installBtn.innerHTML = '📱 Install App';
+  installBtn.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+  installBtn.onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.remove();
+    }
+  };
+  document.body.appendChild(installBtn);
+});
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').catch(err => console.log('SW registration failed'));
+}
+</script>
+
+</body>
+</html>
